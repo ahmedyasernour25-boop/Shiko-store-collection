@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shiko Store | Luxury Fashion</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --primary-color: #1a1a1a; --gold: #ffd700; --gold-glow: #ffcc00; --whatsapp-color: #25d366; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background-color: #1a1a1a; color: #eee; padding-bottom: 100px; overflow-x: hidden; position: relative; }
+
+        /* RGB Background Layer */
+        .rgb-bg-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0.1; }
+        .rgb-text { position: absolute; font-weight: bold; font-size: 1.2rem; animation: rgb-flash 5s infinite alternate; }
+        @keyframes rgb-flash { 0% { color: #ff0000; } 33% { color: #00ff00; } 66% { color: #0000ff; } 100% { color: #ffff00; } }
+
+        /* Hero Slideshow & Fumée */
+        .hero-bg { position: absolute; top: 0; left: 0; width: 100%; height: 500px; z-index: 1; overflow: hidden; }
+        .hero-slides { width: 100%; height: 100%; background-size: cover; background-position: center; animation: slideBG 15s infinite; filter: brightness(0.3); }
+        @keyframes slideBG { 0%, 100% { background-image: url('https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80'); } 33% { background-image: url('https://images.unsplash.com/photo-1542272604-787c3835535d?q=80'); } 66% { background-image: url('https://images.unsplash.com/photo-1591047139829-d91aecb6caea?q=80'); } }
+
+        header { height: 500px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; border-bottom: 2px solid var(--gold); position: relative; z-index: 10; }
+        .logo { font-size: clamp(2rem, 8vw, 4rem); font-weight: bold; color: var(--gold); text-shadow: 0 0 20px var(--gold-glow); border: 3px solid var(--gold); padding: 10px 30px; background: rgba(0,0,0,0.6); }
+        .ramadan-txt { font-size: 1.8rem; font-family: 'Brush Script MT', cursive; color: #f1c40f; margin-top: 15px; }
+        .crescent { animation: pulse-white 2s infinite; color: #fff; }
+        @keyframes pulse-white { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; text-shadow: 0 0 15px #fff; } }
+
+        .settings-btn { position: absolute; top: 20px; right: 20px; color: var(--gold); font-size: 1.5rem; cursor: pointer; z-index: 100; }
+
+        .category-nav { display: flex; justify-content: center; gap: 8px; padding: 15px; flex-wrap: wrap; background: #000; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #333; }
+        .cat-btn { background: #1a1a1a; color: white; border: 1px solid var(--gold); padding: 8px 15px; border-radius: 5px; cursor: pointer; font-size: 0.75rem; }
+        .cat-btn.active { background: var(--gold); color: black; font-weight: bold; }
+
+        /* Products Grid */
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; padding: 20px; max-width: 1300px; margin: 0 auto; }
+        .product-card { background: #1a1a1a; border: 1px solid #333; text-align: center; padding-bottom: 15px; position: relative; transition: 0.3s; }
+        .product-card img { width: 100%; height: 320px; object-fit: cover; border-bottom: 1px solid #222; }
+        .out-of-stock { opacity: 0.5; filter: grayscale(1); pointer-events: none; }
+        .sold-badge { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%) rotate(-15deg); background: red; color: white; padding: 5px 20px; font-weight: bold; z-index: 10; border: 2px solid white; }
+
+        /* Rating & Sizes */
+        .star-rating { color: #444; margin: 10px 0; font-size: 1.2rem; }
+        .star-rating i { cursor: pointer; transition: 0.2s; }
+        .star-rating i.active { color: var(--gold); text-shadow: 0 0 5px var(--gold); }
+
+        .size-btns { display: flex; justify-content: center; gap: 5px; margin: 10px 0; }
+        .size-btn { background: #000; color: white; border: 1px solid #555; padding: 5px 10px; cursor: pointer; font-size: 0.7rem; border-radius: 3px; }
+        .size-btn.active { background: var(--gold); color: black; border-color: var(--gold); font-weight: bold; }
+
+        .add-btn { background: var(--gold); color: black; border: none; padding: 12px; font-weight: bold; width: 90%; cursor: pointer; margin-top: 5px; transition: 0.3s; }
+        .add-btn:active { transform: scale(0.95); }
+
+        /* Modals */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 2000; overflow-y: auto; }
+        .modal-box { background: #111; width: 92%; max-width: 500px; margin: 30px auto; padding: 20px; border: 1px solid var(--gold); border-radius: 10px; color: white; }
+        input, textarea, select { width: 100%; padding: 12px; margin-top: 10px; border: 1px solid var(--gold); background: #000; color: white; border-radius: 5px; box-sizing: border-box; }
+
+        .cart-float { position: fixed; left: 20px; bottom: 20px; background: var(--gold); color: black; padding: 15px; border-radius: 50%; cursor: pointer; z-index: 500; box-shadow: 0 0 20px gold; }
+        .cart-badge { position: absolute; top: 0; right: 0; background: red; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+
+<div class="rgb-bg-layer" id="rgb-layer"></div>
+<div class="hero-bg"><div class="hero-slides"></div></div>
+
+<header>
+    <i class="fas fa-cog settings-btn" onclick="toggleM('settings-m', true)"></i>
+    <div class="logo">SHIKO STORE</div>
+    <div id="ramadan-area" class="ramadan-txt"></div>
+</header>
+
+<nav class="category-nav">
+    <button class="cat-btn active" onclick="filterC('All', this)">ALL</button>
+    <button class="cat-btn" onclick="filterC('Offer', this)" style="color:red; border-color:red;">OFFERS 🔥</button>
+    <button class="cat-btn" onclick="filterC('T-Shirt', this)">T-SHIRTS</button>
+    <button class="cat-btn" onclick="filterC('Pants', this)">PANTS</button>
+    <button class="cat-btn" onclick="filterC('Sweatshirt', this)">SWEATSHIRTS</button>
+    <button class="cat-btn" onclick="filterC('Jacket', this)">JACKETS</button>
+</nav>
+
+<div class="products-grid" id="products"></div>
+
+<div id="settings-m" class="modal">
+    <div class="modal-box">
+        <h2 style="color:var(--gold); text-align:center;">SETTINGS</h2>
+        <div id="login-ui">
+            <input type="text" id="reg-name" placeholder="Full Name">
+            <input type="number" id="reg-phone" placeholder="Phone Number">
+            <button class="add-btn" onclick="handleLogin()">LOGIN</button>
+        </div>
+        <div id="profile-ui" style="display:none; text-align:center;">
+            <p id="user-welcome"></p>
+            <button onclick="handleLogout()" style="color:red; background:none; border:none; cursor:pointer; text-decoration:underline;">Logout</button>
+        </div>
+        <hr color="#333">
+        <button class="add-btn" onclick="toggleM('info-m', true)">ℹ️ ABOUT STORE (عربي)</button>
+        <button class="add-btn" style="background:#444; color:white;" onclick="toggleM('chat-m', true)">💬 LIVE CHAT</button>
+        <button class="add-btn" style="background:#222;" onclick="toggleM('settings-m', false)">CLOSE</button>
+    </div>
+</div>
+
+<div id="info-m" class="modal">
+    <div class="modal-box" dir="rtl">
+        <h2 style="color:var(--gold);">معلومات المتجر</h2>
+        <p id="info-display" style="line-height:1.6;"></p>
+        <button class="add-btn" onclick="toggleM('info-m', false)">إغلاق</button>
+    </div>
+</div>
+
+<div id="chat-m" class="modal">
+    <div class="modal-box">
+        <h2 style="color:var(--gold);">LIVE CHAT</h2>
+        <div id="chat-history" style="height:200px; overflow-y:auto; background:#000; padding:10px; margin:10px 0; border:1px solid #333; font-size:0.9rem;"></div>
+        <input type="text" id="chat-input" placeholder="Type message...">
+        <button class="add-btn" onclick="sendChatMessage()">SEND</button>
+        <button class="add-btn" style="background:#333;" onclick="toggleM('chat-m', false)">BACK</button>
+    </div>
+</div>
+
+<div id="cart-m" class="modal">
+    <div class="modal-box">
+        <h2 style="color:var(--gold); text-align:center;">SHOPPING BAG 🛍️</h2>
+        <div id="cart-items" style="max-height:300px; overflow-y:auto; margin:15px 0;"></div>
+        <div id="cart-total" style="text-align:right; font-weight:bold; padding:10px;">Total: 0 EGP</div>
+        <button class="add-btn" style="background:var(--whatsapp-color); color:white;" onclick="checkoutWhatsApp()">ORDER ON WHATSAPP ✅</button>
+        <button class="add-btn" style="background:#333;" onclick="toggleM('cart-m', false)">CONTINUE</button>
+    </div>
+</div>
+
+<div id="admin-m" class="modal">
+    <div class="modal-box" style="max-width:650px;">
+        <h2 style="color:var(--gold); text-align:center;">OWNER DASHBOARD 👑</h2>
+        <input type="hidden" id="edit-id">
+        <input type="text" id="p-title" placeholder="Product Name">
+        <input type="number" id="p-price" placeholder="Price (EGP)">
+        <select id="p-cat">
+            <option value="T-Shirt">T-Shirt</option><option value="Pants">Pants</option>
+            <option value="Sweatshirt">Sweatshirt</option><option value="Jacket">Jacket</option><option value="Offer">Offer</option>
+        </select>
+        <textarea id="p-info" placeholder="Product Description (الوصف)"></textarea>
+        <div style="padding:10px; border:1px solid #333; margin-top:10px;">
+            <p style="margin:0 0 5px 0;">Available Sizes:</p>
+            <label><input type="checkbox" value="S" class="sz-check"> S</label>
+            <label><input type="checkbox" value="M" class="sz-check"> M</label>
+            <label><input type="checkbox" value="L" class="sz-check"> L</label>
+            <label><input type="checkbox" value="XL" class="sz-check"> XL</label>
+            <label><input type="checkbox" value="XXL" class="sz-check"> XXL</label>
+        </div>
+        <label><input type="checkbox" id="p-sold-check"> Mark as Sold Out</label>
+        <input type="file" id="p-file" accept="image/*">
+        <button class="add-btn" onclick="saveProduct()">SAVE PRODUCT ✅</button>
+        <hr>
+        <h3>General Config</h3>
+        <textarea id="cfg-info" placeholder="About Shop (Arabic)"></textarea>
+        <input type="text" id="cfg-ramadan" placeholder="Ramadan Text (English)">
+        <label><input type="checkbox" id="cfg-active"> Ramadan Banner Active</label>
+        <button class="add-btn" style="background:blue; color:white;" onclick="saveConfig()">SAVE CONFIG</button>
+        <hr>
+        <h3>Inbox (Messages & Ratings)</h3>
+        <div id="admin-inbox" style="height:150px; overflow-y:auto; background:#000; padding:10px; font-size:0.8rem; border:1px solid var(--gold);"></div>
+        <hr>
+        <h3>Inventory</h3>
+        <div id="admin-inventory"></div>
+        <button class="add-btn" style="background:#555;" onclick="location.reload()">EXIT</button>
+    </div>
+</div>
+
+<div class="cart-float" onclick="toggleM('cart-m', true)">
+    <i class="fas fa-shopping-bag"></i><span class="cart-badge" id="badge-count">0</span>
+</div>
+
+<footer style="text-align:center; padding:50px; opacity:0.1; cursor:pointer;" onclick="accessAdmin()">Admin Panel</footer>
+
+<script>
+    // --- Data Storage ---
+    let db_products = JSON.parse(localStorage.getItem('shiko_products_v4')) || [];
+    let db_messages = JSON.parse(localStorage.getItem('shiko_chat_v4')) || [];
+    let db_cart = JSON.parse(localStorage.getItem('shiko_cart_v4')) || [];
+    let db_user = JSON.parse(localStorage.getItem('shiko_user_v4')) || null;
+    let db_config = JSON.parse(localStorage.getItem('shiko_cfg_v4')) || { info: "شيكو ستور لجميع الملابس - الشرقية منيا القمح بني هلال - 01114892275", ramadan: "𝓡𝓪𝓶𝓪𝓭𝓪𝓷 𝓚𝓪𝓻𝓮𝓮𝓶", active: true };
+
+    let selected_sizes = {}; // To store temporary selections on home page
+
+    // --- Initialization ---
+    window.onload = () => {
+        initRGB();
+        loadConfig();
+        renderHome();
+        updateCartUI();
+        if(db_user) showProfileUI();
+    };
+
+    function initRGB() {
+        const layer = document.getElementById('rgb-layer');
+        for(let i=0; i<25; i++){
+            const s = document.createElement('span');
+            s.className = 'rgb-text'; s.innerText = 'SHIKO STORE';
+            s.style.left = Math.random() * 90 + '%';
+            s.style.top = Math.random() * 95 + '%';
+            s.style.animationDelay = (Math.random()*5) + 's';
+            layer.appendChild(s);
+        }
+    }
+
+    function loadConfig() {
+        document.getElementById('ramadan-area').innerHTML = db_config.active ? `<i class="fas fa-moon crescent"></i> ${db_config.ramadan}` : "";
+        document.getElementById('info-display').innerText = db_config.info;
+        document.getElementById('cfg-info').value = db_config.info;
+        document.getElementById('cfg-ramadan').value = db_config.ramadan;
+        document.getElementById('cfg-active').checked = db_config.active;
+    }
+
+    // --- User Auth ---
+    function handleLogin() {
+        const n = document.getElementById('reg-name').value;
+        const p = document.getElementById('reg-phone').value;
+        if(!n || !p) return alert("Fill Name & Phone!");
+        db_user = { name: n, phone: p };
+        localStorage.setItem('shiko_user_v4', JSON.stringify(db_user));
+        showProfileUI();
+    }
+
+    function showProfileUI() {
+        document.getElementById('login-ui').style.display = 'none';
+        document.getElementById('profile-ui').style.display = 'block';
+        document.getElementById('user-welcome').innerText = "Welcome, " + db_user.name;
+    }
+
+    function handleLogout() { localStorage.removeItem('shiko_user_v4'); location.reload(); }
+
+    // --- Chat & Review ---
+    function sendChatMessage(autoMsg = null) {
+        if(!db_user) return alert("Please Login first!");
+        const input = document.getElementById('chat-input');
+        const text = autoMsg || input.value;
+        if(!text) return;
+        db_messages.push({ sender: db_user.name, phone: db_user.phone, msg: text, time: new Date().toLocaleTimeString() });
+        localStorage.setItem('shiko_chat_v4', JSON.stringify(db_messages));
+        if(!autoMsg) input.value = "";
+        renderInbox();
+    }
+
+    function submitRating(pid, stars, pName) {
+        if(!db_user) return alert("Login to Rate!");
+        const starsLine = "★".repeat(stars) + "☆".repeat(5-stars);
+        const text = `🌟 REVIEW: Rated [${pName}] ${stars} Stars ${starsLine}`;
+        sendChatMessage(text);
+        alert("Thanks for your feedback! ❤️");
+        // Update stars color in UI
+        const card = document.querySelector(`[data-pid="${pid}"]`);
+        const starIcons = card.querySelectorAll('.star-rating i');
+        starIcons.forEach((s, idx) => s.className = idx < stars ? 'fas fa-star active' : 'far fa-star');
+    }
+
+    function renderInbox() {
+        const html = db_messages.map(m => `<div style="margin-bottom:8px; border-bottom:1px solid #333; padding:5px;"><b>${m.sender} (${m.phone}):</b><br>${m.msg}</div>`).join('');
+        document.getElementById('chat-history').innerHTML = html;
+        document.getElementById('admin-inbox').innerHTML = html;
+    }
+
+    // --- Owner / Admin Logic ---
+    function accessAdmin() { if(prompt("Owner Pass:") === "1667102610") { toggleM('admin-m', true); renderInventory(); renderInbox(); } }
+
+    function saveProduct() {
+        const eid = document.getElementById('edit-id').value;
+        const file = document.getElementById('p-file').files[0];
+        const sizes = Array.from(document.querySelectorAll('.sz-check:checked')).map(s => s.value);
+        
+        const data = {
+            id: eid ? Number(eid) : Date.now(),
+            name: document.getElementById('p-title').value,
+            price: document.getElementById('p-price').value,
+            cat: document.getElementById('p-cat').value,
+            desc: document.getElementById('p-info').value,
+            sold: document.getElementById('p-sold-check').checked,
+            sizes: sizes,
+            img: eid ? db_products.find(p => p.id == eid).img : ""
+        };
+
+        if(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => { data.img = e.target.result; pushToDB(data, eid); };
+            reader.readAsDataURL(file);
+        } else { pushToDB(data, eid); }
+    }
+
+    function pushToDB(data, eid) {
+        if(eid) { db_products[db_products.findIndex(p => p.id == eid)] = data; }
+        else { db_products.push(data); }
+        localStorage.setItem('shiko_products_v4', JSON.stringify(db_products));
+        location.reload();
+    }
+
+    function editProduct(id) {
+        const p = db_products.find(x => x.id === id);
+        document.getElementById('edit-id').value = p.id;
+        document.getElementById('p-title').value = p.name;
+        document.getElementById('p-price').value = p.price;
+        document.getElementById('p-cat').value = p.cat;
+        document.getElementById('p-info').value = p.desc || "";
+        document.getElementById('p-sold-check').checked = p.sold;
+        document.querySelectorAll('.sz-check').forEach(c => c.checked = p.sizes.includes(c.value));
+        window.scrollTo(0,0);
+    }
+
+    function deleteProduct(id) {
+        if(confirm("Delete this?")) {
+            db_products = db_products.filter(p => p.id !== id);
+            localStorage.setItem('shiko_products_v4', JSON.stringify(db_products));
+            renderInventory();
+        }
+    }
+
+    function saveConfig() {
+        db_config.info = document.getElementById('cfg-info').value;
+        db_config.ramadan = document.getElementById('cfg-ramadan').value;
+        db_config.active = document.getElementById('cfg-active').checked;
+        localStorage.setItem('shiko_cfg_v4', JSON.stringify(db_config));
+        alert("Config Saved!"); location.reload();
+    }
+
+    function renderInventory() {
+        document.getElementById('admin-inventory').innerHTML = db_products.map(p => `
+            <div style="background:#000; padding:10px; border-bottom:1px solid #222; margin-bottom:5px;">
+                <div style="display:flex; justify-content:space-between;">
+                    <b>${p.name}</b>
+                    <div><button onclick="editProduct(${p.id})">Edit</button> <button onclick="deleteProduct(${p.id})" style="color:red">Delete</button></div>
+                </div>
+                <div style="font-size:0.7rem; color:gold;">Desc: ${p.desc || 'none'} | Sizes: ${p.sizes.join(',')}</div>
+            </div>
+        `).join('');
+    }
+
+    // --- Home Display ---
+    function renderHome(cat = 'All') {
+        const grid = document.getElementById('products');
+        const filter = cat === 'All' ? db_products : db_products.filter(p => p.cat === cat);
+        grid.innerHTML = filter.map(p => `
+            <div class="product-card ${p.sold ? 'out-of-stock' : ''}" data-pid="${p.id}">
+                ${p.sold ? '<div class="sold-badge">SOLD OUT</div>' : ''}
+                <img src="${p.img}">
+                <div style="padding:10px;">
+                    <h3 style="color:var(--gold); margin:5px 0;">${p.name.toUpperCase()}</h3>
+                    
+                    <div class="star-rating">
+                        <i class="far fa-star" onclick="submitRating(${p.id}, 1, '${p.name}')"></i>
+                        <i class="far fa-star" onclick="submitRating(${p.id}, 2, '${p.name}')"></i>
+                        <i class="far fa-star" onclick="submitRating(${p.id}, 3, '${p.name}')"></i>
+                        <i class="far fa-star" onclick="submitRating(${p.id}, 4, '${p.name}')"></i>
+                        <i class="far fa-star" onclick="submitRating(${p.id}, 5, '${p.name}')"></i>
+                    </div>
+
+                    <div class="size-btns">
+                        ${p.sizes.map(s => `<button class="size-btn" onclick="selectSize(${p.id}, '${s}', this)">${s}</button>`).join('')}
+                    </div>
+
+                    <div style="font-weight:bold; margin-bottom:5px;">${p.price} EGP</div>
+                    <button class="add-btn" onclick="addToBag(${p.id})">ADD TO BAG 🛍️</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function selectSize(pid, size, btn) {
+        selected_sizes[pid] = size;
+        const parent = btn.parentElement;
+        parent.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function addToBag(id) {
+        if(!selected_sizes[id]) return alert("Please select a SIZE first! ⚠️");
+        const product = db_products.find(x => x.id === id);
+        const item = {...product, chosenSize: selected_sizes[id]};
+        db_cart.push(item);
+        localStorage.setItem('shiko_cart_v4', JSON.stringify(db_cart));
+        updateCartUI();
+        alert("Added to Bag! ✅");
+    }
+
+    function updateCartUI() {
+        document.getElementById('badge-count').innerText = db_cart.length;
+    }
+
+    function renderCartItems() {
+        let total = 0;
+        document.getElementById('cart-items').innerHTML = db_cart.map((item, idx) => {
+            total += Number(item.price);
+            return `<div style="display:flex; justify-content:space-between; margin-bottom:8px; border-bottom:1px solid #333; padding:5px;">
+                <span>${item.name} (${item.chosenSize})</span>
+                <span>${item.price} EGP <i class="fas fa-trash" onclick="removeFromCart(${idx})" style="color:red; cursor:pointer; margin-left:10px;"></i></span>
+            </div>`;
+        }).join('');
+        document.getElementById('cart-total').innerText = "Total: " + total + " EGP";
+    }
+
+    function removeFromCart(idx) {
+        db_cart.splice(idx, 1);
+        localStorage.setItem('shiko_cart_v4', JSON.stringify(db_cart));
+        renderCartItems(); updateCartUI();
+    }
+
+    function checkoutWhatsApp() {
+        if(db_cart.length === 0) return alert("Empty Bag!");
+        let text = "أريد شراء هذه المنتجات من Shiko Store:%0A";
+        db_cart.forEach(i => text += `- ${i.name} [Size: ${i.chosenSize}] (${i.price} EGP)%0A`);
+        window.location.assign(`https://wa.me/201114892275?text=${text}`);
+    }
+
+    // --- Helper UI ---
+    function toggleM(id, show) { 
+        document.getElementById(id).style.display = show ? 'block' : 'none'; 
+        if(id === 'cart-m' && show) renderCartItems();
+        if(id === 'chat-m' && show) renderInbox();
+    }
+
+    function filterC(cat, btn) {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderHome(cat);
+    }
+</script>
+</body>
+</html>
